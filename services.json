@@ -101,6 +101,25 @@
   ]
  },
  {
+  "id": "bw-auth",
+  "group": "APIs",
+  "name": "Bot Watch auth",
+  "url": "https://botwatch.api.redbase.dev/auth/v1/health",
+  "ok": [
+   200
+  ]
+ },
+ {
+  "id": "bw-rest",
+  "group": "APIs",
+  "name": "Bot Watch REST",
+  "url": "https://botwatch.api.redbase.dev/rest/v1/",
+  "ok": [
+   200,
+   401
+  ]
+ },
+ {
   "id": "rv",
   "group": "Sites",
   "name": "Rednew Ventures",
