@@ -110,6 +110,15 @@
   ]
  },
  {
+  "id": "bw-api",
+  "group": "APIs",
+  "name": "Bot Watch API",
+  "url": "https://botwatch-svc.api.redbase.dev/health",
+  "ok": [
+   200
+  ]
+ },
+ {
   "id": "rv",
   "group": "Sites",
   "name": "Rednew Ventures",
