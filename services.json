@@ -119,6 +119,15 @@
   ]
  },
  {
+  "id": "bw-realtime",
+  "group": "APIs",
+  "name": "Bot Watch realtime",
+  "url": "https://botwatch.api.redbase.dev/realtime/v1/api/ping",
+  "ok": [
+   200
+  ]
+ },
+ {
   "id": "rv",
   "group": "Sites",
   "name": "Rednew Ventures",
