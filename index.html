@@ -13,7 +13,15 @@ h2{font-size:14px;text-transform:uppercase;color:var(--mut);letter-spacing:.08em
 .bars{display:flex;gap:1px;margin-top:8px;height:22px}.bars i{flex:1;border-radius:2px;background:#333}
 small{color:var(--mut)}a{color:inherit}.inc{background:var(--card);padding:10px 14px;border-radius:8px;margin:6px 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px}
-.met{background:var(--card);border-radius:10px;padding:12px 14px}.met .t{display:flex;justify-content:space-between;font-size:14px;margin-bottom:8px}
+button.met{background:var(--card);border-radius:10px;padding:12px 14px;border:1px solid transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;width:100%}
+button.met:hover{border-color:#333}button.met.on{border-color:var(--red)}button.met .t small.i{margin-left:6px;opacity:.7}
+#det{background:var(--card);border-radius:10px;padding:12px 14px;margin-top:8px}
+#det .dh{display:flex;justify-content:space-between;align-items:center;gap:8px}#det h3{font-size:15px;margin:0}#det h4{font-size:12px;text-transform:uppercase;color:var(--mut);letter-spacing:.06em;margin:14px 0 6px}
+#det .x{background:none;border:1px solid #333;color:var(--mut);border-radius:6px;padding:2px 8px;cursor:pointer;font-size:13px}
+.dt{width:100%;border-collapse:collapse;font-size:13px}.dt th{text-align:left;color:var(--mut);font-weight:500;padding:4px 6px;border-bottom:1px solid #2a2a33}.dt td{padding:5px 6px;border-bottom:1px solid #20202a;vertical-align:top}
+.dt td.n,.dt th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.dt td.nm{word-break:break-word}.dt small{display:block}
+.mb{display:inline-block;height:6px;border-radius:3px;background:#3b82f6;vertical-align:middle;margin-right:6px;min-width:2px}
+@media(max-width:520px){.dt{font-size:12px}.dt td,.dt th{padding:4px 3px}.hide-s{display:none}}.met .t{display:flex;justify-content:space-between;font-size:14px;margin-bottom:8px}
 .bar{height:10px;border-radius:5px;background:#333;overflow:hidden}.bar>div{height:100%;border-radius:5px}
 #login{max-width:340px;margin:12vh auto;background:var(--card);padding:24px;border-radius:12px}
 #login h1{font-size:18px;margin:0 0 4px}#login input[type=password]{width:100%;box-sizing:border-box;padding:10px;margin:14px 0 8px;border-radius:8px;border:1px solid #333;background:#0b0b0f;color:#f4f4f5;font-size:16px}
@@ -26,7 +34,7 @@ small{color:var(--mut)}a{color:inherit}.inc{background:var(--card);padding:10px 
 <div id="app" hidden>
 <header><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="8" fill="#e11d2e"/><text x="17" y="23" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">R</text></svg>
 <div><div style="font-size:20px;font-weight:700"><b>Rednew</b> Status</div><small id="upd">carregando…</small></div></header>
-<main><div id="banner">…</div><h2>Servidor</h2><div id="srv"><small>sem dados do servidor</small></div><div id="list"></div><h2>Incidentes recentes</h2><div id="inc"><small>Nenhum.</small></div>
+<main><div id="banner">…</div><h2>Servidor</h2><div id="srv"><small>sem dados do servidor</small></div><div id="det" hidden></div><div id="list"></div><h2>Incidentes recentes</h2><div id="inc"><small>Nenhum.</small></div>
 <p><small>Checagens a cada 5 min pelo VPS (com GitHub Actions de reserva). "ao vivo" = checagem do seu navegador agora. <a href="#" id="out">Sair</a></small></p></main></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -44,16 +52,67 @@ async function live(u){if(!u||u.startsWith('http:'))return null;try{await fetch(
 const gb=n=>(n/2**30).toFixed(1)+' GB';
 const dur=s=>{const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return (d?d+'d ':'')+h+'h '+m+'m'};
 const col=p=>p>=90?'var(--bad)':p>=75?'var(--warn)':'var(--ok)';
-const meter=(t,txt,p)=>'<div class="met"><div class="t"><span>'+t+'</span><small>'+txt+'</small></div><div class="bar"><div style="width:'+Math.min(100,p)+'%;background:'+col(p)+'"></div></div></div>';
+const meter=(t,txt,p,k)=>'<button type="button" class="met'+(DET===k?' on':'')+'" data-k="'+k+'" aria-expanded="'+(DET===k)+'" title="Clique para ver o que está usando"><div class="t"><span>'+esc(t)+'</span><small>'+txt+'<span class="i">'+(DET===k?'▴':'▾')+'</span></small></div><div class="bar"><div style="width:'+Math.min(100,p)+'%;background:'+col(p)+'"></div></div></button>';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mb=n=>n>=2**30?(n/2**30).toFixed(2)+' GB':n>=2**20?(n/2**20).toFixed(0)+' MB':(n/1024).toFixed(0)+' KB';
+let DET=null,LASTM=null,LASTNOW=0;
+function tbl(cols,rows){
+ if(!rows||!rows.length)return '<small>Sem dados.</small>';
+ return '<table class="dt"><thead><tr>'+cols.map(c=>'<th class="'+[c.n?'n':'',c.s?'hide-s':''].filter(Boolean).join(' ')+'">'+c.t+'</th>').join('')+'</tr></thead><tbody>'
+  +rows.map(r=>'<tr>'+cols.map(c=>'<td class="'+[c.n?'n':c.nm?'nm':'',c.s?'hide-s':''].filter(Boolean).join(' ')+'">'+c.f(r)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+}
+const who=r=>esc(r.name)+(r.ctr?'<small>'+esc(r.ctr)+'</small>':'<small>sistema</small>');
+const bar=(v,max)=>'<span class="mb" style="width:'+Math.max(2,Math.round(40*v/Math.max(max,1)))+'px"></span>';
+function procCols(key,fmtv,label){
+ const mx=Math.max(...(LASTM.details[key]||[]).map(r=>r[key.split('_')[0]]||0),1);
+ return [{t:'Processo',nm:1,f:who},{t:'PID',n:1,s:1,f:r=>r.pid},{t:label,n:1,f:r=>bar(r[key.split('_')[0]],mx)+fmtv(r)}];
+}
+function ctrCols(field,fmtv,label){return [{t:'Container',nm:1,f:r=>esc(r.name)},{t:label,n:1,f:r=>fmtv(r)}]}
+function renderDet(){
+ const el=$('det'),m=LASTM;
+ if(!DET||!m||!m.details){el.hidden=true;el.innerHTML='';return}
+ const d=m.details;let h='',title='';
+ const pct1=r=>r.cpu.toFixed(1)+'%';
+ if(DET==='cpu'){
+  title='Processamento (CPU): quem está usando';
+  h+='<h4>Containers (top '+(d.cpu_ctrs||[]).length+' de '+(d.nctr??'?')+')</h4>'+tbl(ctrCols('cpu',r=>r.cpu.toFixed(1)+'%','CPU'),d.cpu_ctrs);
+  h+='<h4>Processos (top '+(d.cpu_procs||[]).length+' de '+(d.nproc??'?')+')</h4>'+tbl(procCols('cpu_procs',pct1,'CPU'),d.cpu_procs);
+  h+='<p><small>CPU em % de um núcleo (100% = 1 núcleo ocupado; o servidor tem '+esc(m.cpu.cores)+'). Medido durante ~1 s. No processo, a linha de baixo mostra o container.</small></p>';
+ }else if(DET==='mem'){
+  title='Memória: quem está usando';
+  h+='<h4>Containers (top '+(d.mem_ctrs||[]).length+' de '+(d.nctr??'?')+')</h4>'+tbl(ctrCols('mem',r=>mb(r.mem),'Memória'),d.mem_ctrs);
+  h+='<h4>Processos (top '+(d.mem_procs||[]).length+' de '+(d.nproc??'?')+')</h4>'+tbl(procCols('mem_procs',r=>mb(r.mem),'Memória (RSS)'),d.mem_procs);
+  h+='<p><small>Memória residente (RSS) de cada processo. Processos do mesmo container somam no container; memória compartilhada pode ser contada mais de uma vez.</small></p>';
+ }else if(DET==='swap'){
+  title='Swap: quem está usando';
+  h+='<h4>Processos (top '+(d.swap_procs||[]).length+')</h4>'+tbl(procCols('swap_procs',r=>mb(r.swap),'Swap'),d.swap_procs);
+ }else if(DET.startsWith('disk')){
+  const k=d.disk||{};title='Disco '+DET.slice(5)+': o que ocupa espaço';
+  const t=k.totals||{};
+  h+='<h4>Maiores pastas</h4>'+tbl([{t:'Pasta',nm:1,f:r=>'<code>'+esc(r.name)+'</code>'},{t:'Tamanho',n:1,f:r=>mb(r.size)}],k.dirs);
+  h+='<h4>Volumes Docker'+(t.volumes?' (total '+mb(t.volumes)+')':'')+'</h4>'+tbl([{t:'Volume',nm:1,f:r=>esc(r.name)},{t:'Tamanho',n:1,f:r=>mb(r.size)}],k.volumes);
+  h+='<h4>Imagens Docker'+(t.images?' (total '+mb(t.images)+')':'')+'</h4>'+tbl([{t:'Imagem',nm:1,f:r=>esc(r.name)+(r.used?'':'<small>sem container usando</small>')},{t:'Tamanho',n:1,f:r=>mb(r.size)}],k.images);
+  h+='<p><small>Pastas medidas com du (até 3 níveis; uma pasta é omitida quando uma subpasta concentra quase tudo). Tamanhos do Docker conforme o próprio Docker'+(t.build_cache?'; cache de build: '+mb(t.build_cache):'')+'.</small></p>';
+ }
+ const old=LASTNOW-d.ts>1200;
+ el.innerHTML='<div class="dh"><h3>'+esc(title)+'</h3><button type="button" class="x" id="detx">Fechar ✕</button></div>'+h
+  +'<p><small>Detalhes medidos em '+fmt(d.ts)+(old?' — ⚠ desatualizados':'')+'</small></p>';
+ el.hidden=false;
+ $('detx').onclick=()=>{DET=null;renderMetrics(LASTM,LASTNOW)};
+}
+$('srv').addEventListener('click',ev=>{const b=ev.target.closest('button.met');if(!b)return;DET=DET===b.dataset.k?null:b.dataset.k;renderMetrics(LASTM,LASTNOW)});
+
 function renderMetrics(m,now){
- if(!m){$('srv').innerHTML='<small>sem dados do servidor</small>';return}
+ LASTM=m;LASTNOW=now;
+ if(!m){$('srv').innerHTML='<small>sem dados do servidor</small>';renderDet();return}
+ if(DET&&!m.details)DET=null;
  const age=now-m.ts,old=age>1200;
- let h='<div class="grid">'+meter('Memória',gb(m.mem.used)+' / '+gb(m.mem.total)+' · '+m.mem.pct+'%',m.mem.pct)
-  +meter('Processamento (CPU)',m.cpu.pct+'% · '+m.cpu.cores+' núcleos',m.cpu.pct);
- for(const dk of m.disks)h+=meter('Disco '+dk.mount,gb(dk.used)+' / '+gb(dk.total)+' · '+dk.pct+'%',dk.pct);
- if(m.swap)h+=meter('Swap',gb(m.swap.used)+' / '+gb(m.swap.total)+' · '+m.swap.pct+'%',m.swap.pct);
- h+='</div><p><small>Carga média (1/5/15 min): '+m.cpu.load.join(' / ')+' · Ligado há '+dur(m.uptime)+' · medido em '+fmt(m.ts)+(old?' — ⚠ dados do servidor desatualizados':'')+'</small></p>';
- $('srv').innerHTML=h;
+ let h='<div class="grid">'+meter('Memória',gb(m.mem.used)+' / '+gb(m.mem.total)+' · '+m.mem.pct+'%',m.mem.pct,'mem')
+  +meter('Processamento (CPU)',m.cpu.pct+'% · '+m.cpu.cores+' núcleos',m.cpu.pct,'cpu');
+ for(const dk of m.disks)h+=meter('Disco '+dk.mount,gb(dk.used)+' / '+gb(dk.total)+' · '+dk.pct+'%',dk.pct,'disk:'+dk.mount);
+ if(m.swap)h+=meter('Swap',gb(m.swap.used)+' / '+gb(m.swap.total)+' · '+m.swap.pct+'%',m.swap.pct,'swap');
+ h+='</div><p><small>Carga média (1/5/15 min): '+m.cpu.load.join(' / ')+' · Ligado há '+dur(m.uptime)+' · medido em '+fmt(m.ts)+(old?' — ⚠ dados do servidor desatualizados':'')+(m.details?' · clique em um cartão para ver os detalhes':'')+'</small></p>';
+ $('srv').innerHTML=h;renderDet();
 }
 function render(st){
  const now=Date.now()/1000,hi=st.history||{};
