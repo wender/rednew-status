@@ -90,4 +90,4 @@ async function enter(pw,remember,silent){
 $('f').addEventListener('submit',ev=>{ev.preventDefault();enter($('pw').value,$('rem').checked,false)});
 $('out').addEventListener('click',ev=>{ev.preventDefault();clearPw();PW=null;clearInterval(timer);$('pw').value='';show(false)});
 const saved=store();if(saved)enter(saved,localStorage.getItem('rs_pw')!==null,true);else show(false);
-<\/script></body></html>
+</script></body></html>
