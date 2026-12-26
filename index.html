@@ -1,5 +1,15 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex, nofollow"><title>Rednew Status</title><style>
+<meta name="robots" content="noindex, nofollow"><title>Rednew Status</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#e11d2e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rednew Status">
+<style>
 :root{--red:#e11d2e;--ok:#16a34a;--bad:#dc2626;--warn:#d97706;--bg:#0b0b0f;--card:#15151c;--mut:#9aa0aa}
 body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:#f4f4f5}
 header{padding:28px 20px;border-bottom:3px solid var(--red);display:flex;align-items:center;gap:12px;max-width:900px;margin:auto}
@@ -150,4 +160,5 @@ async function enter(pw,remember,silent){
 $('f').addEventListener('submit',ev=>{ev.preventDefault();enter($('pw').value,$('rem').checked,false)});
 $('out').addEventListener('click',ev=>{ev.preventDefault();clearPw();PW=null;clearInterval(timer);$('pw').value='';show(false)});
 const saved=store();if(saved)enter(saved,localStorage.getItem('rs_pw')!==null,true);else show(false);
+if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {})); }
 </script></body></html>
